@@ -47,6 +47,11 @@ export default function CalendarPage() {
     allday: e.allday,
     startAt: e.start_at ? new Date(e.start_at) : undefined,
     endAt: e.end_at ? new Date(e.end_at) : undefined,
+    projectId: e.project_id,
+    location: e.location,
+    memo: e.memo,
+    isConfirmed: e.is_confirmed,
+    ownerNickname: e.owner?.nickname,
   }));
 
   const filteredCalendarEvents = selectedDate
