@@ -48,65 +48,45 @@ export type LandingMedia = {
   video: { light: LandingVideoSource; dark: LandingVideoSource };
 };
 
-const media = (
-  posterLight: string,
-  posterDark: string,
-  webmLight: string,
-  mp4Light: string,
-  webmDark: string,
-  mp4Dark: string,
-): LandingMedia => ({
-  poster: { light: posterLight, dark: posterDark },
-  video: {
-    light: { webm: webmLight, mp4: mp4Light },
-    dark: { webm: webmDark, mp4: mp4Dark },
-  },
-});
-
 export const LANDING_MEDIA = {
   /** 히어로: 프로젝트 목록 → 일정 → 캘린더 둘러보기 */
-  hero: media(
-    heroLightPoster,
-    heroDarkPoster,
-    heroLightWebm,
-    heroLightMp4,
-    heroDarkWebm,
-    heroDarkMp4,
-  ),
+  hero: {
+    poster: { light: heroLightPoster, dark: heroDarkPoster },
+    video: {
+      light: { webm: heroLightWebm, mp4: heroLightMp4 },
+      dark: { webm: heroDarkWebm, mp4: heroDarkMp4 },
+    },
+  },
   /** 1단계: 새 프로젝트 정보 입력 */
-  createProject: media(
-    createProjectLightPoster,
-    createProjectDarkPoster,
-    createProjectLightWebm,
-    createProjectLightMp4,
-    createProjectDarkWebm,
-    createProjectDarkMp4,
-  ),
+  createProject: {
+    poster: { light: createProjectLightPoster, dark: createProjectDarkPoster },
+    video: {
+      light: { webm: createProjectLightWebm, mp4: createProjectLightMp4 },
+      dark: { webm: createProjectDarkWebm, mp4: createProjectDarkMp4 },
+    },
+  },
   /** 2단계: 비밀번호로 프로젝트 참여 */
-  joinProject: media(
-    joinProjectLightPoster,
-    joinProjectDarkPoster,
-    joinProjectLightWebm,
-    joinProjectLightMp4,
-    joinProjectDarkWebm,
-    joinProjectDarkMp4,
-  ),
+  joinProject: {
+    poster: { light: joinProjectLightPoster, dark: joinProjectDarkPoster },
+    video: {
+      light: { webm: joinProjectLightWebm, mp4: joinProjectLightMp4 },
+      dark: { webm: joinProjectDarkWebm, mp4: joinProjectDarkMp4 },
+    },
+  },
   /** 3단계: 일정 후보 등록 */
-  todoList: media(
-    todoListLightPoster,
-    todoListDarkPoster,
-    todoListLightWebm,
-    todoListLightMp4,
-    todoListDarkWebm,
-    todoListDarkMp4,
-  ),
+  todoList: {
+    poster: { light: todoListLightPoster, dark: todoListDarkPoster },
+    video: {
+      light: { webm: todoListLightWebm, mp4: todoListLightMp4 },
+      dark: { webm: todoListDarkWebm, mp4: todoListDarkMp4 },
+    },
+  },
   /** 4단계: 확정 체크 후 캘린더에서 확인 */
-  calendar: media(
-    calendarLightPoster,
-    calendarDarkPoster,
-    calendarLightWebm,
-    calendarLightMp4,
-    calendarDarkWebm,
-    calendarDarkMp4,
-  ),
+  calendar: {
+    poster: { light: calendarLightPoster, dark: calendarDarkPoster },
+    video: {
+      light: { webm: calendarLightWebm, mp4: calendarLightMp4 },
+      dark: { webm: calendarDarkWebm, mp4: calendarDarkMp4 },
+    },
+  },
 } satisfies Record<string, LandingMedia>;

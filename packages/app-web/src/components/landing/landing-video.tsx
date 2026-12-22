@@ -45,8 +45,8 @@ export default function LandingVideo({
     const sync = () => {
       for (const video of [lightRef.current, darkRef.current]) {
         if (!video) continue;
-        // display: none 인 쪽(현재 테마가 아닌 영상)은 재생하지 않는다
-        const visible = video.offsetParent !== null;
+        // 현재 테마가 아닌 영상은 dark:hidden / hidden dark:block 으로 display: none 이므로 재생하지 않는다
+        const visible = getComputedStyle(video).display !== "none";
         if (inView && visible) {
           video.play().catch(() => {});
         } else {
