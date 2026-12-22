@@ -16,7 +16,12 @@ export interface LayoutToken {
   [key: string]: LayoutValue | LayoutToken | Record<string, LayoutValue>;
 }
 
-export type LayoutName = "appShell" | "projectCreateAction" | "calendar";
+export type LayoutName =
+  | "appShell"
+  | "content"
+  | "sideNavigation"
+  | "projectCreateAction"
+  | "calendar";
 
 export const Layout: Record<LayoutName, LayoutToken> = {
   appShell: {
@@ -24,6 +29,33 @@ export const Layout: Record<LayoutName, LayoutToken> = {
       value: "37.5rem",
       type: "sizing",
       description: "Maximum width of the centered mobile application shell.",
+    },
+    maxWidthMd: {
+      value: "45rem",
+      type: "sizing",
+      description:
+        "App shell max width from the md (768px) breakpoint; bottom navigation is still used.",
+    },
+  },
+  content: {
+    maxWidthLg: {
+      value: "60rem",
+      type: "sizing",
+      description:
+        "Main content max width from the lg (1024px) breakpoint, next to the side navigation.",
+    },
+    maxWidthXl: {
+      value: "75rem",
+      type: "sizing",
+      description: "Main content max width from the xl (1280px) breakpoint.",
+    },
+  },
+  sideNavigation: {
+    width: {
+      value: "15rem",
+      type: "sizing",
+      description:
+        "Width of the left side navigation shown from the lg (1024px) breakpoint.",
     },
   },
   projectCreateAction: {

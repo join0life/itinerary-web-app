@@ -28,7 +28,7 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-10">
       <div className="text-xl font-bold">회원가입</div>
       <div>
         <Input
