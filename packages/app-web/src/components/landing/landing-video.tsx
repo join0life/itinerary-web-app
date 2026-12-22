@@ -1,5 +1,5 @@
 import { cn } from "@itinerary/shared";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { useInView } from "react-intersection-observer";
 import type { LandingMedia, LandingVideoSource } from "./landing-media";
 
@@ -19,51 +19,143 @@ function usePrefersReducedMotion() {
   );
 }
 
+// 영상 파일 전체를 받아 둔 blob URL 캐시 (같은 파일은 한 번만 받는다)
+const fullyLoaded = new Map<string, Promise<string>>();
+
+function loadFully(url: string) {
+  let pending = fullyLoaded.get(url);
+  if (!pending) {
+    pending = fetch(url)
+      .then((res) => {
+        if (!res.ok) throw new Error(`${res.status} ${url}`);
+        return res.blob();
+      })
+      .then((blob) => URL.createObjectURL(blob));
+    // 실패하면 캐시에서 빼서 다음에 다시 시도할 수 있게 한다
+    pending.catch(() => fullyLoaded.delete(url));
+    fullyLoaded.set(url, pending);
+  }
+  return pending;
+}
+
+function pickSource(video: HTMLVideoElement, source: LandingVideoSource) {
+  return video.canPlayType('video/webm; codecs="vp9"')
+    ? source.webm
+    : source.mp4;
+}
+
 /**
  * 앱 화면 데모 영상 프레임.
  * - 소리 없이 반복 재생하며, 화면에 보일 때만 재생하고 벗어나면 멈춘다.
- * - 라이트/다크 영상을 모두 두고 현재 테마의 영상만 재생한다 (preload="none"이라 다른 쪽은 받지 않는다).
+ * - 라이트/다크 영상을 모두 두고 현재 테마의 영상만 내려받고 재생한다.
+ * - 끊김 방지: 화면에 들어오기 한 화면 전부터 영상 파일 '전체'를 미리 받아 blob으로 재생한다.
+ *   (장면당 100~300KB) 브라우저의 canplaythrough·preload는 추정치라 느린 망에서 재생 중 멈출 수 있어,
+ *   재생 중에는 네트워크를 쓰지 않도록 했다. 다 받기 전까지는 포스터(스크린샷)가 보인다.
+ *   받기에 실패하면 일반 스트리밍 재생으로 대체한다.
+ * - priority: 첫 화면(히어로)처럼 바로 보이는 영상은 마운트 즉시 내려받는다.
  * - '동작 줄이기'를 켠 사용자에게는 정지 화면만 보여준다.
  */
 export default function LandingVideo({
   media,
   alt,
   className,
+  priority = false,
 }: {
   media: LandingMedia;
   alt: string;
   className?: string;
+  priority?: boolean;
 }) {
   const reducedMotion = usePrefersReducedMotion();
+  // 재생 시점: 프레임이 30% 이상 보일 때
   const { ref: inViewRef, inView } = useInView({ threshold: 0.3 });
+  // 내려받기 시점: 화면에 들어오기 한 화면 전부터 (한 번 시작하면 유지)
+  const { ref: nearRef, inView: isNear } = useInView({
+    rootMargin: "100% 0px",
+    triggerOnce: true,
+  });
+  const setFrameRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      inViewRef(node);
+      nearRef(node);
+    },
+    [inViewRef, nearRef],
+  );
   const lightRef = useRef<HTMLVideoElement>(null);
   const darkRef = useRef<HTMLVideoElement>(null);
+  // 비동기 내려받기가 끝났을 때 '그 시점의' 최신 상태로 다시 동기화하기 위한 참조
+  const syncRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     if (reducedMotion) return;
 
+    const shouldLoad = priority || isNear;
+    // 이 effect가 다시 실행되거나 정리되면 대기 중인 리스너와 비동기 콜백을 무효화
+    const listeners = new AbortController();
+
     const sync = () => {
-      for (const video of [lightRef.current, darkRef.current]) {
+      const targets = [
+        [lightRef.current, media.video.light],
+        [darkRef.current, media.video.dark],
+      ] as const;
+
+      for (const [video, source] of targets) {
         if (!video) continue;
-        // 현재 테마가 아닌 영상은 dark:hidden / hidden dark:block 으로 display: none 이므로 재생하지 않는다
-        const visible = getComputedStyle(video).display !== "none";
-        if (inView && visible) {
+        // 현재 테마가 아닌 영상은 dark:hidden / hidden dark:block 으로 display: none 이므로 받지도, 재생하지도 않는다
+        const isCurrentTheme = getComputedStyle(video).display !== "none";
+        if (!isCurrentTheme) {
+          video.pause();
+          continue;
+        }
+
+        // 상태: (없음) → loading → ready(blob) | fallback(스트리밍)
+        if (shouldLoad && !video.dataset.state) {
+          video.dataset.state = "loading";
+          loadFully(pickSource(video, source))
+            .then((blobUrl) => {
+              video.src = blobUrl;
+              video.dataset.state = "ready";
+            })
+            .catch(() => {
+              video.preload = "auto";
+              video.load();
+              video.dataset.state = "fallback";
+            })
+            // 내려받는 사이 effect가 다시 실행됐을 수 있으므로 최신 sync를 호출한다
+            .finally(() => syncRef.current());
+        }
+
+        if (!inView || video.dataset.state === "loading") {
+          video.pause();
+          continue;
+        }
+
+        if (video.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA) {
           video.play().catch(() => {});
         } else {
-          video.pause();
+          video.addEventListener(
+            "canplaythrough",
+            () => video.play().catch(() => {}),
+            { once: true, signal: listeners.signal },
+          );
         }
       }
     };
 
+    syncRef.current = sync;
     sync();
-    // 보고 있는 중에 테마가 바뀌면 해당 테마 영상으로 재생을 넘긴다
+    // 보고 있는 중에 테마가 바뀌면 해당 테마 영상으로 내려받기·재생을 넘긴다
     const observer = new MutationObserver(sync);
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["class"],
     });
-    return () => observer.disconnect();
-  }, [inView, reducedMotion]);
+    return () => {
+      observer.disconnect();
+      listeners.abort();
+      syncRef.current = () => {};
+    };
+  }, [inView, isNear, priority, reducedMotion, media]);
 
   const frameClassName = cn(
     "rounded-media shadow-card bg-muted relative aspect-4/3 w-full overflow-hidden border",
@@ -90,7 +182,12 @@ export default function LandingVideo({
   }
 
   return (
-    <div ref={inViewRef} role="img" aria-label={alt} className={frameClassName}>
+    <div
+      ref={setFrameRef}
+      role="img"
+      aria-label={alt}
+      className={frameClassName}
+    >
       <ThemeVideo
         ref={lightRef}
         source={media.video.light}

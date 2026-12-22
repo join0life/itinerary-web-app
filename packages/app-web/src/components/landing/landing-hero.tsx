@@ -33,6 +33,7 @@ export default function LandingHero() {
 
       <div className="animate-in fade-in slide-in-from-bottom-8 duration-1000 motion-reduce:animate-none">
         <LandingVideo
+          priority
           media={LANDING_MEDIA.hero}
           alt="프로젝트에 입장해 일정 목록과 주간 캘린더를 둘러보는 화면"
         />
