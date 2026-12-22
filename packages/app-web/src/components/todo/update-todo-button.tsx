@@ -1,8 +1,8 @@
 import { useOpenEditTodoModal } from "@/store/todo-editor-modal";
 import { Button } from "../ui/button";
-import type { EventEntity } from "@itinerary/shared";
+import type { Event } from "@itinerary/shared";
 
-export default function UpdateTodoButton(props: EventEntity) {
+export default function UpdateTodoButton(props: Event) {
   const openTodoEditorModal = useOpenEditTodoModal();
 
   const handleButtonClick = () => {
@@ -16,6 +16,7 @@ export default function UpdateTodoButton(props: EventEntity) {
       location: props.location,
       memo: props.memo,
       isConfirmed: props.is_confirmed,
+      ownerNickname: props.owner?.nickname,
     });
   };
   return (

@@ -24,6 +24,7 @@ export default function CalendarEventItem({
       location: event.location!,
       memo: event.memo!,
       isConfirmed: event.isConfirmed!,
+      ownerNickname: event.ownerNickname,
     });
   };
 

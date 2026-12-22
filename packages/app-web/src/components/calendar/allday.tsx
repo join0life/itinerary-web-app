@@ -57,6 +57,7 @@ export default function Allday({
                 location: event.location!,
                 memo: event.memo!,
                 isConfirmed: event.isConfirmed!,
+                ownerNickname: event.ownerNickname,
               })
             }
           >

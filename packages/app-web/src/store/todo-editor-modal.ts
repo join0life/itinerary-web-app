@@ -18,6 +18,7 @@ type EditMode = {
   location: string;
   memo: string;
   isConfirmed: boolean;
+  ownerNickname?: string;
 };
 
 type ViewMode = {
@@ -32,6 +33,7 @@ type ViewMode = {
   location: string;
   memo: string;
   isConfirmed: boolean;
+  ownerNickname?: string;
 };
 
 type OpenState = CreateMode | EditMode | ViewMode;
@@ -54,8 +56,16 @@ const useTodoEditorModalStore = create(
         openEdit: (param: Omit<EditMode, "isOpen" | "type">) => {
           set({ isOpen: true, type: "EDIT", ...param });
         },
-        openView: (param: Omit<EditMode, "isOpen" | "type">) => {
+        openView: (param: Omit<ViewMode, "isOpen" | "type">) => {
           set({ isOpen: true, type: "VIEW", ...param });
+        },
+        // 캘린더 등에서 연 VIEW 모달을 같은 데이터로 EDIT 모드로 전환
+        switchToEdit: () => {
+          set((state) =>
+            state.isOpen && state.type === "VIEW"
+              ? { ...state, type: "EDIT" }
+              : state,
+          );
         },
         close: () => {
           set({ isOpen: false });

@@ -23,7 +23,26 @@ const AUTH_ERROR_MESSAGE_MAP: Record<string, string> = {
   validation_failed: "이메일 주소가 올바르게 입력되지 않았습니다",
 };
 
+// PostgREST / Postgres 에러 코드 → 사용자 메시지
+// - PGRST116: .single() 결과가 0행 (RLS로 대상 행이 보이지 않거나 이미 삭제됨)
+// - 42501: 권한 부족 (RLS 위반, 작성자/프로젝트 변경 방지 트리거 등)
+const DATABASE_ERROR_MESSAGE_MAP: Record<string, string> = {
+  PGRST116: "일정을 찾을 수 없거나 수정 권한이 없습니다.",
+  "42501": "이 작업을 수행할 권한이 없습니다.",
+};
+
 export function generateErrorMessage(error: unknown) {
+  if (
+    error &&
+    typeof error === "object" &&
+    !(error instanceof AuthError) &&
+    "code" in error &&
+    typeof error.code === "string" &&
+    DATABASE_ERROR_MESSAGE_MAP[error.code]
+  ) {
+    return DATABASE_ERROR_MESSAGE_MAP[error.code];
+  }
+
   if (error instanceof AuthError && error.code) {
     return (
       AUTH_ERROR_MESSAGE_MAP[error.code] ??

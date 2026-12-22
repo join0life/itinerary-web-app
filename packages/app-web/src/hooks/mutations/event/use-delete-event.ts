@@ -7,12 +7,11 @@ export function useDeleteEvent(callbacks?: UseMutationCallback) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteEvent,
-    onSuccess: (deletedEvent) => {
+    onSuccess: () => {
       if (callbacks?.onSuccess) callbacks.onSuccess();
 
-      queryClient.invalidateQueries({
-        queryKey: QUERY_KEYS.event.listByProject(deletedEvent.project_id),
-      });
+      // 일정 목록(listByProject)뿐 아니라 캘린더(confirmed)도 함께 갱신
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.event.all });
     },
     onError: (error) => {
       if (callbacks?.onError) callbacks.onError(error);

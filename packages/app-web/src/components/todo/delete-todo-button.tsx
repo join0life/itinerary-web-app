@@ -2,6 +2,7 @@ import { useDeleteEvent } from "@/hooks/mutations/event/use-delete-event";
 import { Button } from "../ui/button";
 import { toast } from "sonner";
 import { useOpenAlertModal } from "@/store/use-alert-modal";
+import { generateErrorMessage } from "@itinerary/shared";
 
 export default function DeleteTodoButton({ id }: { id: number }) {
   const openAlertModal = useOpenAlertModal();
@@ -13,8 +14,8 @@ export default function DeleteTodoButton({ id }: { id: number }) {
           position: "top-center",
         });
       },
-      onError: () => {
-        toast.error("일정 삭제에 실패했습니다.", {
+      onError: (error) => {
+        toast.error(generateErrorMessage(error), {
           position: "top-center",
         });
       },

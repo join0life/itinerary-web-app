@@ -1,6 +1,7 @@
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -56,8 +57,8 @@ export default function TodoEditorModal() {
       onSuccess: () => {
         todoEditorModal.actions.close();
       },
-      onError: () => {
-        toast.error("일정 수정에 실패했습니다.", {
+      onError: (error) => {
+        toast.error(generateErrorMessage(error), {
           position: "top-center",
         });
       },
@@ -139,6 +140,7 @@ export default function TodoEditorModal() {
     if (todoEditorModal.type === "EDIT") {
       updateEvent({
         id: todoEditorModal.id,
+        project_id: todoEditorModal.projectId,
         title: form.title,
         allday: form.allday,
         start_at: startAt.toISOString(),
@@ -169,13 +171,15 @@ export default function TodoEditorModal() {
   };
 
   const isPending = isCreateEventPending || isUpdateEventPending;
+  const isEditMode = todoEditorModal.isOpen && todoEditorModal.type === "EDIT";
 
   if (todoEditorModal.isOpen && todoEditorModal.type === "VIEW") {
     return (
       <Dialog open={todoEditorModal.isOpen} onOpenChange={handleCloseModal}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>새 일정 만들기</DialogTitle>
+            <DialogTitle>일정 상세</DialogTitle>
+            <OwnerCaption nickname={todoEditorModal.ownerNickname} />
           </DialogHeader>
 
           <div className="flex flex-col gap-5">
@@ -237,6 +241,14 @@ export default function TodoEditorModal() {
             <div className="flex items-center justify-around gap-2">
               <Button
                 disabled={isPending}
+                variant="outline"
+                onClick={() => todoEditorModal.actions.switchToEdit()}
+                className="flex-1"
+              >
+                수정
+              </Button>
+              <Button
+                disabled={isPending}
                 onClick={() => todoEditorModal.actions.close()}
                 className="flex-1"
               >
@@ -253,7 +265,10 @@ export default function TodoEditorModal() {
     <Dialog open={todoEditorModal.isOpen} onOpenChange={handleCloseModal}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>새 일정 만들기</DialogTitle>
+          <DialogTitle>{isEditMode ? "일정 수정" : "새 일정 만들기"}</DialogTitle>
+          {isEditMode && (
+            <OwnerCaption nickname={todoEditorModal.ownerNickname} />
+          )}
         </DialogHeader>
 
         <div className="flex flex-col gap-5">
@@ -369,4 +384,10 @@ export default function TodoEditorModal() {
       </DialogContent>
     </Dialog>
   );
+}
+
+// 다른 팀원의 일정도 수정할 수 있으므로, 누구의 일정인지 함께 보여준다.
+function OwnerCaption({ nickname }: { nickname?: string }) {
+  if (!nickname) return null;
+  return <DialogDescription>{nickname}님의 일정</DialogDescription>;
 }
