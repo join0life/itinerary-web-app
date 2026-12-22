@@ -19,7 +19,13 @@ function usePrefersReducedMotion() {
   );
 }
 
-// 영상 파일 전체를 받아 둔 blob URL 캐시 (같은 파일은 한 번만 받는다)
+// 화면에 들어오기 한 화면(뷰포트 높이 100%) 전부터 미리 내려받는다
+const PREFETCH_ROOT_MARGIN = "100% 0px";
+// 전체 내려받기 시도 횟수 상한 (첫 시도 + 실패 시 화면 밖에서 1회 재시도)
+const MAX_FULL_LOAD_ATTEMPTS = 2;
+
+// 영상 파일 전체를 받아 둔 blob URL 캐시 (같은 파일은 한 번만 받는다).
+// 랜딩 재방문 시 다시 받지 않도록 페이지 수명 동안 유지한다 (최대 10개, 합계 3MB 미만).
 const fullyLoaded = new Map<string, Promise<string>>();
 
 function loadFully(url: string) {
@@ -51,7 +57,7 @@ function pickSource(video: HTMLVideoElement, source: LandingVideoSource) {
  * - 끊김 방지: 화면에 들어오기 한 화면 전부터 영상 파일 '전체'를 미리 받아 blob으로 재생한다.
  *   (장면당 100~300KB) 브라우저의 canplaythrough·preload는 추정치라 느린 망에서 재생 중 멈출 수 있어,
  *   재생 중에는 네트워크를 쓰지 않도록 했다. 다 받기 전까지는 포스터(스크린샷)가 보인다.
- *   받기에 실패하면 일반 스트리밍 재생으로 대체한다.
+ *   받기에 실패하면 일반 스트리밍 재생으로 대체하고, 화면 밖에 있을 때 한 번 더 전체 받기를 시도한다.
  * - priority: 첫 화면(히어로)처럼 바로 보이는 영상은 마운트 즉시 내려받는다.
  * - '동작 줄이기'를 켠 사용자에게는 정지 화면만 보여준다.
  */
@@ -71,7 +77,7 @@ export default function LandingVideo({
   const { ref: inViewRef, inView } = useInView({ threshold: 0.3 });
   // 내려받기 시점: 화면에 들어오기 한 화면 전부터 (한 번 시작하면 유지)
   const { ref: nearRef, inView: isNear } = useInView({
-    rootMargin: "100% 0px",
+    rootMargin: PREFETCH_ROOT_MARGIN,
     triggerOnce: true,
   });
   const setFrameRef = useCallback(
@@ -84,7 +90,9 @@ export default function LandingVideo({
   const lightRef = useRef<HTMLVideoElement>(null);
   const darkRef = useRef<HTMLVideoElement>(null);
   // 비동기 내려받기가 끝났을 때 '그 시점의' 최신 상태로 다시 동기화하기 위한 참조
-  const syncRef = useRef<() => void>(() => {});
+  const syncRef = useRef<(options?: { allowRetry?: boolean }) => void>(
+    () => {},
+  );
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -93,7 +101,9 @@ export default function LandingVideo({
     // 이 effect가 다시 실행되거나 정리되면 대기 중인 리스너와 비동기 콜백을 무효화
     const listeners = new AbortController();
 
-    const sync = () => {
+    // allowRetry: inView·isNear 변화로 effect가 실행될 때만 실패한 전체 받기를 재시도한다
+    // (내려받기 완료 콜백·테마 변경에서 재시도하면 연속 실패 시 곧바로 반복되므로 제외)
+    const sync = ({ allowRetry = false }: { allowRetry?: boolean } = {}) => {
       const targets = [
         [lightRef.current, media.video.light],
         [darkRef.current, media.video.dark],
@@ -109,20 +119,47 @@ export default function LandingVideo({
         }
 
         // 상태: (없음) → loading → ready(blob) | fallback(스트리밍)
-        if (shouldLoad && !video.dataset.state) {
-          video.dataset.state = "loading";
+        //                 fallback → (화면 밖에서 재시도 성공) → ready
+        const attempts = Number(video.dataset.attempts ?? 0);
+        const isFirstLoad = !video.dataset.state;
+        const isRetry =
+          allowRetry &&
+          !inView &&
+          video.dataset.state === "fallback" &&
+          !video.dataset.retrying &&
+          attempts < MAX_FULL_LOAD_ATTEMPTS;
+
+        if (shouldLoad && (isFirstLoad || isRetry)) {
+          video.dataset.attempts = String(attempts + 1);
+          if (isFirstLoad) {
+            video.dataset.state = "loading";
+          } else {
+            // 재시도 중에도 스트리밍 재생은 그대로 쓸 수 있도록 상태는 fallback 유지
+            video.dataset.retrying = "true";
+          }
+
           loadFully(pickSource(video, source))
             .then((blobUrl) => {
-              video.src = blobUrl;
-              video.dataset.state = "ready";
+              const swap = () => {
+                video.src = blobUrl;
+                video.dataset.state = "ready";
+              };
+              // 스트리밍으로 재생 중이면 처음으로 튀지 않도록 멈춘 뒤에 교체
+              if (video.paused) swap();
+              else video.addEventListener("pause", swap, { once: true });
             })
             .catch(() => {
-              video.preload = "auto";
-              video.load();
-              video.dataset.state = "fallback";
+              if (isFirstLoad) {
+                video.preload = "auto";
+                video.load();
+                video.dataset.state = "fallback";
+              }
             })
-            // 내려받는 사이 effect가 다시 실행됐을 수 있으므로 최신 sync를 호출한다
-            .finally(() => syncRef.current());
+            .finally(() => {
+              delete video.dataset.retrying;
+              // 내려받는 사이 effect가 다시 실행됐을 수 있으므로 최신 sync를 호출한다
+              syncRef.current();
+            });
         }
 
         if (!inView || video.dataset.state === "loading") {
@@ -143,9 +180,9 @@ export default function LandingVideo({
     };
 
     syncRef.current = sync;
-    sync();
+    sync({ allowRetry: true });
     // 보고 있는 중에 테마가 바뀌면 해당 테마 영상으로 내려받기·재생을 넘긴다
-    const observer = new MutationObserver(sync);
+    const observer = new MutationObserver(() => sync());
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["class"],
