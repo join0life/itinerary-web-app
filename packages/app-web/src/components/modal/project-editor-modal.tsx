@@ -92,7 +92,7 @@ export default function ProjectEditorModal() {
         <div className="flex flex-col gap-2">
           <Label htmlFor="project-password">비밀번호</Label>
           <Input
-            id="project-description"
+            id="project-password"
             type="password"
             value={projectPassword}
             onChange={(e) => setProjectPassword(e.target.value)}
