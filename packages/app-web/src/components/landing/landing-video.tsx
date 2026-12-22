@@ -44,6 +44,17 @@ function loadFully(url: string) {
   return pending;
 }
 
+/** 재생을 멈추고, 재생 중에 받아 둔 blob(pendingSrc)이 있으면 이때 교체한다 */
+function pauseAndApplyPending(video: HTMLVideoElement) {
+  video.pause();
+  const pending = video.dataset.pendingSrc;
+  if (pending) {
+    delete video.dataset.pendingSrc;
+    video.src = pending;
+    video.dataset.state = "ready";
+  }
+}
+
 function pickSource(video: HTMLVideoElement, source: LandingVideoSource) {
   return video.canPlayType('video/webm; codecs="vp9"')
     ? source.webm
@@ -114,7 +125,7 @@ export default function LandingVideo({
         // 현재 테마가 아닌 영상은 dark:hidden / hidden dark:block 으로 display: none 이므로 받지도, 재생하지도 않는다
         const isCurrentTheme = getComputedStyle(video).display !== "none";
         if (!isCurrentTheme) {
-          video.pause();
+          pauseAndApplyPending(video);
           continue;
         }
 
@@ -140,15 +151,18 @@ export default function LandingVideo({
 
           loadFully(pickSource(video, source))
             .then((blobUrl) => {
-              const swap = () => {
+              if (video.paused) {
                 video.src = blobUrl;
                 video.dataset.state = "ready";
-              };
-              // 스트리밍으로 재생 중이면 처음으로 튀지 않도록 멈춘 뒤에 교체
-              if (video.paused) swap();
-              else video.addEventListener("pause", swap, { once: true });
+              } else {
+                // 스트리밍으로 재생 중이면 처음으로 튀지 않도록 보관해 두고,
+                // sync가 화면 밖·테마 전환으로 영상을 멈출 때 교체한다 (pauseAndApplyPending)
+                video.dataset.pendingSrc = blobUrl;
+              }
             })
             .catch(() => {
+              // 재시도가 실패한 경우는 이미 스트리밍으로 재생 중이므로 그대로 둔다.
+              // 시도 횟수는 MAX_FULL_LOAD_ATTEMPTS로 제한되어 더 반복되지 않는다.
               if (isFirstLoad) {
                 video.preload = "auto";
                 video.load();
@@ -163,7 +177,7 @@ export default function LandingVideo({
         }
 
         if (!inView || video.dataset.state === "loading") {
-          video.pause();
+          pauseAndApplyPending(video);
           continue;
         }
 
