@@ -32,7 +32,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-5">
       <div className="text-xl font-bold">비밀번호 재설정하기</div>
       <div className="text-muted-foreground">새로운 비밀번호를 입력하세요</div>
       <div>

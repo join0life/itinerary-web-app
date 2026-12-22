@@ -46,6 +46,10 @@
   --color-overlay: var(--color-semantic-overlay);
 
   --container-app-shell: var(--layout-semantic-app-shell-max-width);
+  --container-app-shell-md: var(--layout-semantic-app-shell-max-width-md);
+  --container-content-lg: var(--layout-semantic-content-max-width-lg);
+  --container-content-xl: var(--layout-semantic-content-max-width-xl);
+  --spacing-side-navigation: var(--layout-semantic-side-navigation-width);
   --container-project-create: var(
     --layout-semantic-project-create-action-max-width
   );
@@ -86,6 +90,10 @@
   --typography-semantic-calendar-label-font-size: 0.8rem;
 
   --layout-semantic-app-shell-max-width: 37.5rem;
+  --layout-semantic-app-shell-max-width-md: 45rem;
+  --layout-semantic-content-max-width-lg: 60rem;
+  --layout-semantic-content-max-width-xl: 75rem;
+  --layout-semantic-side-navigation-width: 15rem;
   --layout-semantic-project-create-action-max-width: 35.5rem;
   --layout-semantic-calendar-week-canvas-height: 90rem;
   --layout-semantic-calendar-viewport-height-sm: 32.5rem;
