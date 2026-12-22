@@ -77,18 +77,45 @@ src/
 
 ## 주요 화면 UI
 
+> 데스크톱(1440px) 화면입니다. GitHub 테마(라이트/다크)에 맞춰 이미지가 바뀝니다.
+> 화면 속 사용자·프로젝트는 데모 데이터입니다.
+
+### 소개 페이지
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/landing-dark.webp" />
+  <img src="docs/screenshots/landing-light.webp" alt="소개(랜딩) 페이지 첫 화면" width="100%" />
+</picture>
+
 ### 프로젝트 페이지
 
-<img width="3360" height="1798" alt="image" src="https://github.com/user-attachments/assets/28768ede-c50c-4133-b656-6418a5150b0a" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/project-dark.webp" />
+  <img src="docs/screenshots/project-light.webp" alt="프로젝트 목록 페이지" width="100%" />
+</picture>
 
 ### 일정 페이지
 
-<img width="3360" height="1798" alt="image" src="https://github.com/user-attachments/assets/13363577-74cc-47a4-952c-ddcf7854c619" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/todo-dark.webp" />
+  <img src="docs/screenshots/todo-light.webp" alt="팀원별로 묶인 일정 목록 페이지" width="100%" />
+</picture>
 
 ### 캘린더 페이지
 
-<img width="3360" height="2134" alt="image" src="https://github.com/user-attachments/assets/395c34c5-d339-4a90-8074-9cde5da1b917" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/calendar-dark.webp" />
+  <img src="docs/screenshots/calendar-light.webp" alt="확정된 일정이 보이는 주간 캘린더 페이지" width="100%" />
+</picture>
 
 ### 모달(생성, 수정)
 
-<img width="3360" height="1798" alt="image" src="https://github.com/user-attachments/assets/29926e89-3dab-4da0-afdb-4783138e89b8" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/modal-create-dark.webp" />
+  <img src="docs/screenshots/modal-create-light.webp" alt="새 일정 만들기 모달" width="100%" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/modal-edit-dark.webp" />
+  <img src="docs/screenshots/modal-edit-light.webp" alt="팀원의 일정을 수정하는 모달" width="100%" />
+</picture>
