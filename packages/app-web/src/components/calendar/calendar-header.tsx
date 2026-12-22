@@ -44,7 +44,8 @@ export default function CalendarHeader({
   };
 
   return (
-    <div>
+    // 캘린더 화면은 높이가 고정되므로 헤더가 눌리지 않도록 shrink-0
+    <div className="shrink-0">
       {/** 1행 */}
       <div className="flex items-center justify-between border-b px-4 pb-6 text-center lg:px-8">
         <ChevronLeft

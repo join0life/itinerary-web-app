@@ -4,7 +4,7 @@ import ProfileEnterButton from "./profile-enter-button";
 
 export default function GlobalHeader() {
   return (
-    <header className="flex h-15 border-b">
+    <header className="flex h-15 shrink-0 border-b">
       <div className="m-auto flex h-full w-full items-center justify-between px-4 lg:px-8">
         {/* lg 이상에서는 사이드바에 로고가 있으므로 헤더 로고는 숨긴다 */}
         <Link to={"/"} className="lg:invisible">
