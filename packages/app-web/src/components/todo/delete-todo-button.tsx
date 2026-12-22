@@ -4,7 +4,15 @@ import { toast } from "sonner";
 import { useOpenAlertModal } from "@/store/use-alert-modal";
 import { generateErrorMessage } from "@itinerary/shared";
 
-export default function DeleteTodoButton({ id }: { id: number }) {
+export default function DeleteTodoButton({
+  id,
+  title,
+  ownerNickname,
+}: {
+  id: number;
+  title: string;
+  ownerNickname?: string;
+}) {
   const openAlertModal = useOpenAlertModal();
 
   const { mutate: deleteTodo, isPending: isDeleteTodoPending } = useDeleteEvent(
@@ -25,7 +33,9 @@ export default function DeleteTodoButton({ id }: { id: number }) {
   const handleDeleteClick = () => {
     openAlertModal({
       title: "일정 삭제",
-      description: "일정을 삭제하시겠습니까?",
+      description: ownerNickname
+        ? `${ownerNickname}님의 일정 '${title}'을(를) 삭제하시겠습니까?`
+        : `'${title}' 일정을 삭제하시겠습니까?`,
       onPositive: () => {
         deleteTodo(id);
       },

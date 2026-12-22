@@ -31,15 +31,32 @@ const DATABASE_ERROR_MESSAGE_MAP: Record<string, string> = {
   "42501": "이 작업을 수행할 권한이 없습니다.",
 };
 
-export function generateErrorMessage(error: unknown) {
-  if (
-    error &&
+type PostgrestErrorLike = {
+  code: string;
+  message: string;
+  details: unknown;
+  hint: unknown;
+};
+
+// supabase-js는 throwOnError를 쓰지 않으면 PostgrestError 인스턴스가 아니라
+// 응답 JSON을 파싱한 일반 객체를 error로 반환하므로 instanceof로는 판별할 수 없다.
+// 대신 PostgREST 에러 응답의 필드 구성(code·message·details·hint)으로 판별한다.
+function isPostgrestError(error: unknown): error is PostgrestErrorLike {
+  return (
     typeof error === "object" &&
+    error !== null &&
     !(error instanceof AuthError) &&
     "code" in error &&
     typeof error.code === "string" &&
-    DATABASE_ERROR_MESSAGE_MAP[error.code]
-  ) {
+    "message" in error &&
+    typeof error.message === "string" &&
+    "details" in error &&
+    "hint" in error
+  );
+}
+
+export function generateErrorMessage(error: unknown) {
+  if (isPostgrestError(error) && DATABASE_ERROR_MESSAGE_MAP[error.code]) {
     return DATABASE_ERROR_MESSAGE_MAP[error.code];
   }
 

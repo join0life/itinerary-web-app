@@ -20,17 +20,21 @@ export default function TodoItem(props: Event) {
     <div className="flex items-center justify-between">
       <div className="flex items-center justify-center gap-2">
         <Checkbox
-          id={`${props.title}-${props.id}`}
+          id={`todo-${props.id}`}
           checked={props.is_confirmed}
           onCheckedChange={handleCheckboxClick}
         />
-        <Label htmlFor={`${props.title}-${props.id}`} className="font-normal">
+        <Label htmlFor={`todo-${props.id}`} className="font-normal">
           {props.title}
         </Label>
       </div>
       <div className="flex gap-2">
         <UpdateTodoButton {...props} />
-        <DeleteTodoButton id={props.id} />
+        <DeleteTodoButton
+          id={props.id}
+          title={props.title}
+          ownerNickname={props.owner?.nickname}
+        />
       </div>
     </div>
   );

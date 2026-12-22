@@ -39,6 +39,8 @@ export default function TodoEditorModal() {
   const openAlertModal = useOpenAlertModal();
 
   const [form, setForm] = useState<EventPayload>(INITIAL_FORM);
+  // EDIT/VIEW로 열린 시점의 값. VIEW → EDIT 전환 후 변경 여부(dirty) 판단에 사용
+  const [initialForm, setInitialForm] = useState<EventPayload>(INITIAL_FORM);
 
   const { mutate: createEvent, isPending: isCreateEventPending } =
     useCreateEvent({
@@ -70,8 +72,8 @@ export default function TodoEditorModal() {
     if (todoEditorModal.type === "CREATE") {
       setForm(INITIAL_FORM);
     }
-    if (todoEditorModal.type === "EDIT") {
-      setForm({
+    if (todoEditorModal.type === "EDIT" || todoEditorModal.type === "VIEW") {
+      const seeded: EventPayload = {
         projectId: todoEditorModal.projectId,
         title: todoEditorModal.title,
         allday: todoEditorModal.allday,
@@ -83,23 +85,9 @@ export default function TodoEditorModal() {
           : undefined,
         location: todoEditorModal.location,
         memo: todoEditorModal.memo,
-      });
-    }
-
-    if (todoEditorModal.type === "VIEW") {
-      setForm({
-        projectId: todoEditorModal.projectId,
-        title: todoEditorModal.title,
-        allday: todoEditorModal.allday,
-        startAt: todoEditorModal.startAt
-          ? new Date(todoEditorModal.startAt)
-          : undefined,
-        endAt: todoEditorModal.endAt
-          ? new Date(todoEditorModal.endAt)
-          : undefined,
-        location: todoEditorModal.location,
-        memo: todoEditorModal.memo,
-      });
+      };
+      setForm(seeded);
+      setInitialForm(seeded);
     }
     // Intentionally only re-run when the modal opens/closes: this effect
     // seeds the form from the modal's snapshot at open-time, and including
@@ -151,12 +139,15 @@ export default function TodoEditorModal() {
     }
   };
 
+  const hasUnsavedChanges = () => {
+    if (!todoEditorModal.isOpen) return false;
+    if (todoEditorModal.type === "CREATE") return form.title !== "";
+    if (todoEditorModal.type === "EDIT") return !isSameForm(form, initialForm);
+    return false;
+  };
+
   const handleCloseModal = () => {
-    if (
-      form.title !== "" &&
-      todoEditorModal.isOpen &&
-      todoEditorModal.type !== "VIEW"
-    ) {
+    if (hasUnsavedChanges()) {
       openAlertModal({
         title: "일정 작성이 마무리되지 않았습니다.",
         description: "이 화면에서 나가면 작성 중이던 내용이 사라집니다.",
@@ -390,4 +381,15 @@ export default function TodoEditorModal() {
 function OwnerCaption({ nickname }: { nickname?: string }) {
   if (!nickname) return null;
   return <DialogDescription>{nickname}님의 일정</DialogDescription>;
+}
+
+function isSameForm(a: EventPayload, b: EventPayload) {
+  return (
+    a.title === b.title &&
+    a.allday === b.allday &&
+    a.startAt?.getTime() === b.startAt?.getTime() &&
+    a.endAt?.getTime() === b.endAt?.getTime() &&
+    a.location === b.location &&
+    a.memo === b.memo
+  );
 }
