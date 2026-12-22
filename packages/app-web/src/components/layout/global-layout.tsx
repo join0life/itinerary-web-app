@@ -22,7 +22,7 @@ export default function GlobalLayout() {
 
   return (
     <div className="lg:flex">
-      <SideNavigationBar className="hidden lg:flex" />
+      <SideNavigationBar />
 
       <div className="min-w-0 flex-1">
         <div className="max-w-app-shell md:max-w-app-shell-md lg:max-w-content-lg xl:max-w-content-xl m-auto flex min-h-dvh flex-col shadow-xl lg:shadow-none">
@@ -42,7 +42,7 @@ export default function GlobalLayout() {
             </footer>
           )}
 
-          <BottomNavigationBar className="lg:hidden" />
+          <BottomNavigationBar />
         </div>
       </div>
     </div>
