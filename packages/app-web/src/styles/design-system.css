@@ -47,23 +47,12 @@
 
   --container-app-shell: var(--layout-semantic-app-shell-max-width);
   --container-app-shell-md: var(--layout-semantic-app-shell-max-width-md);
-  --container-content-lg: var(--layout-semantic-content-max-width-lg);
-  --container-content-xl: var(--layout-semantic-content-max-width-xl);
   --spacing-side-navigation: var(--layout-semantic-side-navigation-width);
   --container-project-create: var(
     --layout-semantic-project-create-action-max-width
   );
   --spacing-calendar-canvas-height: var(
     --layout-semantic-calendar-week-canvas-height
-  );
-  --spacing-calendar-viewport-sm: var(
-    --layout-semantic-calendar-viewport-height-sm
-  );
-  --spacing-calendar-viewport-md: var(
-    --layout-semantic-calendar-viewport-height-md
-  );
-  --spacing-calendar-viewport-lg: var(
-    --layout-semantic-calendar-viewport-height-lg
   );
   --text-calendar-label: var(--typography-semantic-calendar-label-font-size);
 
@@ -91,14 +80,9 @@
 
   --layout-semantic-app-shell-max-width: 37.5rem;
   --layout-semantic-app-shell-max-width-md: 45rem;
-  --layout-semantic-content-max-width-lg: 60rem;
-  --layout-semantic-content-max-width-xl: 75rem;
   --layout-semantic-side-navigation-width: 15rem;
   --layout-semantic-project-create-action-max-width: 35.5rem;
   --layout-semantic-calendar-week-canvas-height: 90rem;
-  --layout-semantic-calendar-viewport-height-sm: 32.5rem;
-  --layout-semantic-calendar-viewport-height-md: 37.5rem;
-  --layout-semantic-calendar-viewport-height-lg: 42.5rem;
 
   /* Primitive palette — 단순여행 design system (coral/mint warm palette). */
   --color-primary-50: #fff1ec;

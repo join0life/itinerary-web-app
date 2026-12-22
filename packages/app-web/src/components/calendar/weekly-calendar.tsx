@@ -175,43 +175,47 @@ export default function WeeklyCalendar({
 
   return (
     <div
-      className="h-calendar-canvas-height relative w-full overflow-y-scroll [&::-webkit-scrollbar]:hidden"
+      className="h-full w-full overflow-y-auto [&::-webkit-scrollbar]:hidden"
       style={{ scrollbarWidth: "none" }}
     >
-      {/* 시간 그리드 */}
-      {hours.map((hour) => {
-        const time = hour.toString().padStart(2, "0");
-
-        return (
-          <div key={hour} className="flex h-15 w-full border-b">
-            <div className="text-muted-foreground w-1/7 text-xs">{time}:00</div>
-            <div className="w-6/7" />
-          </div>
-        );
-      })}
-
-      {/* 이벤트 */}
-      <div className="absolute inset-0">
-        {groups.map((group, groupIndex) => {
-          const { visible, hiddenCount } = prepareRenderEvents(group);
-          const top = getGroupTop(group);
+      <div className="h-calendar-canvas-height relative w-full">
+        {/* 시간 그리드 */}
+        {hours.map((hour) => {
+          const time = hour.toString().padStart(2, "0");
 
           return (
-            <div key={groupIndex}>
-              {visible.map((event, index) => (
-                <CalendarEventItem
-                  key={event.id}
-                  event={event}
-                  columnIndex={index}
-                />
-              ))}
-
-              {hiddenCount > 0 && (
-                <MoreEventBadge count={hiddenCount} top={top + 4} />
-              )}
+            <div key={hour} className="flex h-15 w-full border-b">
+              <div className="text-muted-foreground w-1/7 pl-4 text-xs lg:pl-8">
+                {time}:00
+              </div>
+              <div className="w-6/7" />
             </div>
           );
         })}
+
+        {/* 이벤트 */}
+        <div className="absolute inset-0">
+          {groups.map((group, groupIndex) => {
+            const { visible, hiddenCount } = prepareRenderEvents(group);
+            const top = getGroupTop(group);
+
+            return (
+              <div key={groupIndex}>
+                {visible.map((event, index) => (
+                  <CalendarEventItem
+                    key={event.id}
+                    event={event}
+                    columnIndex={index}
+                  />
+                ))}
+
+                {hiddenCount > 0 && (
+                  <MoreEventBadge count={hiddenCount} top={top + 4} />
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
