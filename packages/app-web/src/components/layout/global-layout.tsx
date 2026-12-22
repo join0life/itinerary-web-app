@@ -9,8 +9,7 @@ import ProjectHeader from "./header/project-header";
  * 반응형 레이아웃
  * - ~md(767px):  모바일 셸(max-w-app-shell) + 하단 내비게이션
  * - md(768px)~:  셸 폭 확장(max-w-app-shell-md) + 하단 내비게이션
- * - lg(1024px)~: 왼쪽 사이드 내비게이션 + 콘텐츠(max-w-content-lg)
- * - xl(1280px)~: 콘텐츠 폭 확장(max-w-content-xl)
+ * - lg(1024px)~: 왼쪽 사이드 내비게이션 + 나머지 영역을 꽉 채우는 콘텐츠
  */
 export default function GlobalLayout() {
   const location = useLocation();
@@ -25,12 +24,21 @@ export default function GlobalLayout() {
       <SideNavigationBar />
 
       <div className="min-w-0 flex-1">
-        <div className="max-w-app-shell md:max-w-app-shell-md lg:max-w-content-lg xl:max-w-content-xl m-auto flex min-h-dvh flex-col shadow-xl lg:shadow-none">
+        <div
+          className={cn(
+            "max-w-app-shell md:max-w-app-shell-md m-auto flex flex-col shadow-xl lg:max-w-none lg:shadow-none",
+            // 캘린더는 화면 높이에 고정하고 시간 블록만 내부 스크롤
+            isCalendarPage ? "h-dvh" : "min-h-dvh",
+          )}
+        >
           {!isProjectHeaderPage ? <GlobalHeader /> : <ProjectHeader />}
           <main
             className={cn(
               "m-auto h-full w-full flex-1",
-              !isIndexPage && "px-4 py-6 lg:px-8 lg:py-8",
+              // 캘린더는 그리드 선이 화면 끝까지 닿도록 좌우 여백 없이 배치
+              // (내부 요소 여백은 캘린더 컴포넌트에서 헤더와 동일하게 처리)
+              !isIndexPage && !isCalendarPage && "px-4 py-6 lg:px-8 lg:py-8",
+              isCalendarPage && "flex min-h-0 flex-col pt-6 lg:pt-8",
             )}
           >
             <Outlet />

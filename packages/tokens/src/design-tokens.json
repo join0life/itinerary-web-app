@@ -187,18 +187,6 @@
           "description": "App shell max width from the md (768px) breakpoint; bottom navigation is still used."
         }
       },
-      "content": {
-        "maxWidthLg": {
-          "value": "60rem",
-          "type": "sizing",
-          "description": "Main content max width from the lg (1024px) breakpoint, next to the side navigation."
-        },
-        "maxWidthXl": {
-          "value": "75rem",
-          "type": "sizing",
-          "description": "Main content max width from the xl (1280px) breakpoint."
-        }
-      },
       "sideNavigation": {
         "width": {
           "value": "15rem",
@@ -218,23 +206,6 @@
           "value": "90rem",
           "type": "sizing",
           "description": "Scrollable weekly calendar canvas height."
-        },
-        "viewportHeight": {
-          "sm": {
-            "value": "32.5rem",
-            "type": "sizing",
-            "description": "Weekly calendar viewport at the small breakpoint."
-          },
-          "md": {
-            "value": "37.5rem",
-            "type": "sizing",
-            "description": "Weekly calendar viewport at the medium breakpoint."
-          },
-          "lg": {
-            "value": "42.5rem",
-            "type": "sizing",
-            "description": "Weekly calendar viewport at the large breakpoint."
-          }
         }
       }
     }

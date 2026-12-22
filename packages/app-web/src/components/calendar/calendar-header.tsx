@@ -46,7 +46,7 @@ export default function CalendarHeader({
   return (
     <div>
       {/** 1행 */}
-      <div className="flex items-center justify-between border-b px-4 pb-6 text-center">
+      <div className="flex items-center justify-between border-b px-4 pb-6 text-center lg:px-8">
         <ChevronLeft
           onClick={() => moveWeek(-7)}
           className="text-muted-foreground hover:text-foreground cursor-pointer"

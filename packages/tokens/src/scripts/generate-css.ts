@@ -165,9 +165,6 @@ function generateCSS(): string {
   lines.push(`  --container-app-shell: var(--layout-semantic-app-shell-max-width);`);
   lines.push(`  --container-project-create: var(--layout-semantic-project-create-action-max-width);`);
   lines.push(`  --spacing-calendar-canvas-height: var(--layout-semantic-calendar-week-canvas-height);`);
-  lines.push(`  --spacing-calendar-viewport-sm: var(--layout-semantic-calendar-viewport-height-sm);`);
-  lines.push(`  --spacing-calendar-viewport-md: var(--layout-semantic-calendar-viewport-height-md);`);
-  lines.push(`  --spacing-calendar-viewport-lg: var(--layout-semantic-calendar-viewport-height-lg);`);
   lines.push(`  --text-calendar-label: var(--typography-semantic-calendar-label-font-size);`);
 
   lines.push("}");
