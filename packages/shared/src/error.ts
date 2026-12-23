@@ -23,7 +23,45 @@ const AUTH_ERROR_MESSAGE_MAP: Record<string, string> = {
   validation_failed: "이메일 주소가 올바르게 입력되지 않았습니다",
 };
 
+// PostgREST / Postgres 에러 코드 → 사용자 메시지
+// 일정·프로젝트 등 여러 화면에서 함께 쓰므로 특정 도메인에 한정하지 않는 문구로 둔다.
+// - PGRST116: .single() 결과가 0행 (RLS로 대상 행이 보이지 않거나 이미 삭제됨)
+// - 42501: 권한 부족 (RLS 위반, 작성자/프로젝트 변경 방지 트리거 등)
+const DATABASE_ERROR_MESSAGE_MAP: Record<string, string> = {
+  PGRST116:
+    "대상을 찾을 수 없거나 권한이 없습니다. 새로고침 후 다시 시도해 주세요.",
+  "42501": "이 작업을 수행할 권한이 없습니다.",
+};
+
+type PostgrestErrorLike = {
+  code: string;
+  message: string;
+  details: unknown;
+  hint: unknown;
+};
+
+// supabase-js는 throwOnError를 쓰지 않으면 PostgrestError 인스턴스가 아니라
+// 응답 JSON을 파싱한 일반 객체를 error로 반환하므로 instanceof로는 판별할 수 없다.
+// 대신 PostgREST 에러 응답의 필드 구성(code·message·details·hint)으로 판별한다.
+function isPostgrestError(error: unknown): error is PostgrestErrorLike {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    !(error instanceof AuthError) &&
+    "code" in error &&
+    typeof error.code === "string" &&
+    "message" in error &&
+    typeof error.message === "string" &&
+    "details" in error &&
+    "hint" in error
+  );
+}
+
 export function generateErrorMessage(error: unknown) {
+  if (isPostgrestError(error) && DATABASE_ERROR_MESSAGE_MAP[error.code]) {
+    return DATABASE_ERROR_MESSAGE_MAP[error.code];
+  }
+
   if (error instanceof AuthError && error.code) {
     return (
       AUTH_ERROR_MESSAGE_MAP[error.code] ??

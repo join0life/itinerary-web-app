@@ -32,7 +32,7 @@ export default function ForgetPasswordPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-5">
       <div className="text-xl font-bold">비밀번호를 잊으셨나요?</div>
       <div className="text-muted-foreground">
         이메일로 비밀번호를 재설정할 수 있는 인증 링크를 보내드립니다.

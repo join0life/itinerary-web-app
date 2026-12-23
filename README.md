@@ -101,17 +101,51 @@ pnpm-workspace.yaml   # pnpm workspace 설정
 
 ## 주요 화면 UI
 
+> 데스크톱(1440px) 화면입니다. GitHub 테마(라이트/다크)에 맞춰 이미지가 바뀝니다.
+> 화면 속 사용자·프로젝트는 데모 데이터입니다.
+
+### 소개 페이지
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/landing-dark.webp" />
+  <img src="docs/screenshots/landing-light.webp" alt="소개(랜딩) 페이지 첫 화면" width="100%" />
+</picture>
+
 ### 프로젝트 페이지
-<img width="3360" height="1856" alt="image" src="https://github.com/user-attachments/assets/b956bd68-0e67-483c-ab80-732602d25f0e" />
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/project-dark.webp" />
+  <img src="docs/screenshots/project-light.webp" alt="프로젝트 목록 페이지" width="100%" />
+</picture>
 
 ### 일정 페이지
-<img width="3360" height="1856" alt="image" src="https://github.com/user-attachments/assets/730b0361-1d2a-4c38-8670-8f8fc2a356f6" />
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/todo-dark.webp" />
+  <img src="docs/screenshots/todo-light.webp" alt="팀원별로 묶인 일정 목록 페이지" width="100%" />
+</picture>
 
 ### 캘린더 페이지
-<img width="3360" height="2192" alt="image" src="https://github.com/user-attachments/assets/93346409-6659-4e83-a47f-b0f67a7ff15c" />
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/calendar-dark.webp" />
+  <img src="docs/screenshots/calendar-light.webp" alt="확정된 일정이 보이는 주간 캘린더 페이지" width="100%" />
+</picture>
 
 ### 모달(생성, 수정)
-<img width="3360" height="1856" alt="image" src="https://github.com/user-attachments/assets/e10ef54b-2d77-43f4-8513-363c10b22f76" />
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/modal-create-dark.webp" />
+  <img src="docs/screenshots/modal-create-light.webp" alt="새 일정 만들기 모달" width="100%" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/modal-edit-dark.webp" />
+  <img src="docs/screenshots/modal-edit-light.webp" alt="팀원의 일정을 수정하는 모달" width="100%" />
+</picture>
 
 ### 마이페이지
-<img width="3360" height="1856" alt="image" src="https://github.com/user-attachments/assets/63d2337d-4176-4df4-af5c-2203f4d324e9" />
+
+> 반응형 레이아웃 적용 전에 찍은 라이트 테마 화면입니다.
+
+<img src="docs/screenshots/mypage-light.webp" alt="프로필과 내가 참여한 프로젝트 목록이 보이는 마이페이지" width="100%" />

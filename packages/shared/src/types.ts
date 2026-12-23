@@ -59,4 +59,5 @@ export type CalendarEvent = {
   location?: string;
   memo?: string;
   isConfirmed?: boolean;
+  ownerNickname?: string;
 };

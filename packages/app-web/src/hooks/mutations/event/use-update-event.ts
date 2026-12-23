@@ -1,7 +1,11 @@
 import { updateEvent } from "@/api/event";
 import { QUERY_KEYS } from "@itinerary/shared";
-import type { EventItemWithConfirmButton, UseMutationCallback } from "@itinerary/shared";
+import type {
+  EventItemWithConfirmButton,
+  UseMutationCallback,
+} from "@itinerary/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateProjectEvents } from "./invalidate-project-events";
 
 export function useUpdateEvent(callbacks?: UseMutationCallback) {
   const queryClient = useQueryClient();
@@ -11,14 +15,14 @@ export function useUpdateEvent(callbacks?: UseMutationCallback) {
 
     onMutate: async (updatedEvent) => {
       await queryClient.cancelQueries({
-        queryKey: QUERY_KEYS.event.listByProject(updatedEvent.project_id!),
+        queryKey: QUERY_KEYS.event.listByProject(updatedEvent.project_id),
       });
 
       const prevEvents = queryClient.getQueryData<EventItemWithConfirmButton[]>(
-        QUERY_KEYS.event.listByProject(updatedEvent.project_id!),
+        QUERY_KEYS.event.listByProject(updatedEvent.project_id),
       );
       queryClient.setQueryData<EventItemWithConfirmButton[]>(
-        QUERY_KEYS.event.listByProject(updatedEvent.project_id!),
+        QUERY_KEYS.event.listByProject(updatedEvent.project_id),
         (prevEvents) => {
           if (!prevEvents) return [];
           return prevEvents.map((prevEvent) =>
@@ -35,17 +39,15 @@ export function useUpdateEvent(callbacks?: UseMutationCallback) {
     onError: (error, variables, context) => {
       if (context && context.prevEvents) {
         queryClient.setQueryData<EventItemWithConfirmButton[]>(
-          QUERY_KEYS.event.listByProject(variables.project_id!),
+          QUERY_KEYS.event.listByProject(variables.project_id),
           context.prevEvents,
         );
       }
       if (callbacks?.onError) callbacks.onError(error);
     },
 
-    onSuccess: (updatedEvent) => {
-      queryClient.invalidateQueries({
-        queryKey: QUERY_KEYS.event.listByProject(updatedEvent.project_id),
-      });
+    onSuccess: (_, variables) => {
+      invalidateProjectEvents(queryClient, variables.project_id);
       if (callbacks?.onSuccess) callbacks.onSuccess();
     },
   });

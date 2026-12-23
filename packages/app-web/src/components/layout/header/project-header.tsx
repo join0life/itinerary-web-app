@@ -15,8 +15,8 @@ export default function ProjectHeader() {
   });
 
   return (
-    <header className="flex h-15 border-b">
-      <div className="m-auto flex h-full w-full items-center justify-between px-4">
+    <header className="flex h-15 shrink-0 border-b">
+      <div className="m-auto flex h-full w-full items-center justify-between px-4 lg:px-8">
         <div className="flex w-full items-center gap-1">
           <div onClick={() => navigate(-1)}>
             <ChevronLeftIcon className="text-muted-foreground cursor-pointer hover:font-black" />

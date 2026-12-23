@@ -3,9 +3,9 @@ import { Label } from "../ui/label";
 import { useUpdateEvent } from "@/hooks/mutations/event/use-update-event";
 import DeleteTodoButton from "./delete-todo-button";
 import UpdateTodoButton from "./update-todo-button";
-import type { EventEntity } from "@itinerary/shared";
+import type { Event } from "@itinerary/shared";
 
-export default function TodoItem(props: EventEntity) {
+export default function TodoItem(props: Event) {
   const { mutate: updateEvent } = useUpdateEvent();
 
   const handleCheckboxClick = () => {
@@ -20,17 +20,21 @@ export default function TodoItem(props: EventEntity) {
     <div className="flex items-center justify-between">
       <div className="flex items-center justify-center gap-2">
         <Checkbox
-          id={`${props.title}-${props.id}`}
+          id={`todo-${props.id}`}
           checked={props.is_confirmed}
           onCheckedChange={handleCheckboxClick}
         />
-        <Label htmlFor={props.title} className="font-normal">
+        <Label htmlFor={`todo-${props.id}`} className="font-normal">
           {props.title}
         </Label>
       </div>
       <div className="flex gap-2">
         <UpdateTodoButton {...props} />
-        <DeleteTodoButton id={props.id} />
+        <DeleteTodoButton
+          id={props.id}
+          title={props.title}
+          ownerNickname={props.owner?.nickname}
+        />
       </div>
     </div>
   );

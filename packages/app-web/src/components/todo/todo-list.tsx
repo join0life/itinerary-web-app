@@ -34,7 +34,7 @@ export default function TodoList({ projectId }: { projectId: number }) {
   if (!grouped || grouped.length === 0) return <EmptyTodo />;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-x-12">
       {grouped?.map(({ owner, events }) => (
         <div key={owner.id} className="flex flex-col gap-5">
           <div className="flex items-center gap-2">

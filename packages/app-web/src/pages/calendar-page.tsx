@@ -47,6 +47,11 @@ export default function CalendarPage() {
     allday: e.allday,
     startAt: e.start_at ? new Date(e.start_at) : undefined,
     endAt: e.end_at ? new Date(e.end_at) : undefined,
+    projectId: e.project_id,
+    location: e.location,
+    memo: e.memo,
+    isConfirmed: e.is_confirmed,
+    ownerNickname: e.owner?.nickname,
   }));
 
   const filteredCalendarEvents = selectedDate
@@ -74,7 +79,7 @@ export default function CalendarPage() {
   if (error) return <Fallback />;
 
   return (
-    <div className="min-h-dvh">
+    <div className="flex min-h-0 flex-1 flex-col">
       <CalendarHeader
         baseDate={baseDate}
         onChangeBaseDate={setBaseDate}
@@ -83,11 +88,12 @@ export default function CalendarPage() {
         selectedDate={selectedDate}
       />
 
-      <div className="bg-muted h-15 overflow-x-hidden overflow-y-scroll border-b border-dashed [&::-webkit-scrollbar]:hidden">
+      <div className="bg-muted h-15 shrink-0 overflow-x-hidden overflow-y-scroll border-b border-dashed [&::-webkit-scrollbar]:hidden">
         <Allday baseDate={baseDate} events={calendarEvents} />
       </div>
 
-      <div className="sm:h-calendar-viewport-sm md:h-calendar-viewport-md lg:h-calendar-viewport-lg flex flex-col">
+      {/* 남은 높이를 채우고, 시간 블록만 이 영역 안에서 스크롤 */}
+      <div className="min-h-0 flex-1">
         <WeeklyCalendar
           events={filteredCalendarEvents}
           baseDate={baseDate}

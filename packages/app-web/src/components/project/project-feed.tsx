@@ -25,15 +25,17 @@ export default function ProjectFeed({ ownerId }: { ownerId?: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      {data?.pages.map((page) =>
-        page.map((projectId) => (
-          <ProjectItem
-            key={projectId}
-            projectId={projectId}
-            showDelete={!!ownerId}
-          />
-        )),
-      )}
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {data?.pages.map((page) =>
+          page.map((projectId) => (
+            <ProjectItem
+              key={projectId}
+              projectId={projectId}
+              showDelete={!!ownerId}
+            />
+          )),
+        )}
+      </div>
       {isFetchingNextPage && <Loader />}
       <div ref={ref} className="m-5"></div>
     </div>

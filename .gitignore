@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Environment variables (실제 키는 커밋하지 않음)
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -26,3 +31,8 @@ dist-ssr
 
 *storybook.log
 storybook-static
+
+# Supabase CLI local state
+supabase/.temp/
+.turbo/
+*.tsbuildinfo

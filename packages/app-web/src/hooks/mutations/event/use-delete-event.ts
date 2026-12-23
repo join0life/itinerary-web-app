@@ -1,7 +1,7 @@
 import { deleteEvent } from "@/api/event";
-import { QUERY_KEYS } from "@itinerary/shared";
 import type { UseMutationCallback } from "@itinerary/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateProjectEvents } from "./invalidate-project-events";
 
 export function useDeleteEvent(callbacks?: UseMutationCallback) {
   const queryClient = useQueryClient();
@@ -10,9 +10,7 @@ export function useDeleteEvent(callbacks?: UseMutationCallback) {
     onSuccess: (deletedEvent) => {
       if (callbacks?.onSuccess) callbacks.onSuccess();
 
-      queryClient.invalidateQueries({
-        queryKey: QUERY_KEYS.event.listByProject(deletedEvent.project_id),
-      });
+      invalidateProjectEvents(queryClient, deletedEvent.project_id);
     },
     onError: (error) => {
       if (callbacks?.onError) callbacks.onError(error);

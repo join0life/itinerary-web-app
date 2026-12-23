@@ -16,9 +16,11 @@ import ProjectPage from "./pages/project-page";
 export default function RootRoute() {
   return (
     <Routes>
+      {/* 소개(랜딩) 페이지는 앱 화면 틀 없이 단독 레이아웃 */}
+      <Route path="/" element={<IndexPage />} />
+
       <Route element={<GlobalLayout />}>
         {/* 모든 사용자 */}
-        <Route path="/" element={<IndexPage />} />
         <Route path="*" element={<Navigate to={"/"} />} />
 
         {/* 로그인 하지 않은 사용자 */}
