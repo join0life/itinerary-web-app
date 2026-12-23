@@ -45,7 +45,9 @@ export async function createEvent({
 }
 
 export async function updateEvent(
-  event: Partial<EventEntity> & { id: number },
+  // project_id는 갱신할 캐시(프로젝트별 목록·캘린더)를 정하는 데 쓰이므로 필수로 받는다.
+  // 트리거가 project_id 변경을 막으므로 기존 값을 그대로 넘긴다.
+  event: Partial<EventEntity> & Pick<EventEntity, "id" | "project_id">,
 ) {
   const { data, error } = await supabase
     .from("event")
