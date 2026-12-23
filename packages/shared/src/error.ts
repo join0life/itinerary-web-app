@@ -24,10 +24,12 @@ const AUTH_ERROR_MESSAGE_MAP: Record<string, string> = {
 };
 
 // PostgREST / Postgres 에러 코드 → 사용자 메시지
+// 일정·프로젝트 등 여러 화면에서 함께 쓰므로 특정 도메인에 한정하지 않는 문구로 둔다.
 // - PGRST116: .single() 결과가 0행 (RLS로 대상 행이 보이지 않거나 이미 삭제됨)
 // - 42501: 권한 부족 (RLS 위반, 작성자/프로젝트 변경 방지 트리거 등)
 const DATABASE_ERROR_MESSAGE_MAP: Record<string, string> = {
-  PGRST116: "일정을 찾을 수 없거나 수정 권한이 없습니다.",
+  PGRST116:
+    "대상을 찾을 수 없거나 권한이 없습니다. 새로고침 후 다시 시도해 주세요.",
   "42501": "이 작업을 수행할 권한이 없습니다.",
 };
 

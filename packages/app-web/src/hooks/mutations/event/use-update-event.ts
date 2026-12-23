@@ -1,7 +1,11 @@
 import { updateEvent } from "@/api/event";
 import { QUERY_KEYS } from "@itinerary/shared";
-import type { EventItemWithConfirmButton, UseMutationCallback } from "@itinerary/shared";
+import type {
+  EventItemWithConfirmButton,
+  UseMutationCallback,
+} from "@itinerary/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateProjectEvents } from "./invalidate-project-events";
 
 export function useUpdateEvent(callbacks?: UseMutationCallback) {
   const queryClient = useQueryClient();
@@ -42,9 +46,8 @@ export function useUpdateEvent(callbacks?: UseMutationCallback) {
       if (callbacks?.onError) callbacks.onError(error);
     },
 
-    onSuccess: () => {
-      // 일정 목록(listByProject)뿐 아니라 캘린더(confirmed)도 함께 갱신
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.event.all });
+    onSuccess: (_, variables) => {
+      invalidateProjectEvents(queryClient, variables.project_id!);
       if (callbacks?.onSuccess) callbacks.onSuccess();
     },
   });
