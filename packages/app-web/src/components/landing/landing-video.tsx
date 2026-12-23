@@ -25,7 +25,11 @@ const PREFETCH_ROOT_MARGIN = "100% 0px";
 const MAX_FULL_LOAD_ATTEMPTS = 2;
 
 // 영상 파일 전체를 받아 둔 blob URL 캐시 (같은 파일은 한 번만 받는다).
-// 랜딩 재방문 시 다시 받지 않도록 페이지 수명 동안 유지한다 (최대 10개, 합계 3MB 미만).
+// - 랜딩 재방문 시 다시 받지 않도록 페이지(탭) 수명 동안 유지하며,
+//   blob URL은 의도적으로 URL.revokeObjectURL로 해제하지 않는다.
+// - 개수·용량 상한은 따로 두지 않는다. 캐시 크기는 landing-media.ts의 영상 수로 정해지며,
+//   현재 5장면 × 라이트/다크 = 최대 10개, 합계 약 2MB다 (테마별 webm 또는 mp4 중 하나만 받는다).
+//   랜딩 영상을 크게 늘리거나 다른 화면에서 재사용한다면 상한과 해제 로직을 추가해야 한다.
 const fullyLoaded = new Map<string, Promise<string>>();
 
 function loadFully(url: string) {
@@ -44,6 +48,19 @@ function loadFully(url: string) {
   return pending;
 }
 
+// 영상별 내려받기 상태: (없음) → loading → ready(blob) | fallback(스트리밍)
+//                       fallback → (화면 밖에서 재시도 성공) → ready
+// effect가 다시 실행돼도 유지되도록 video 요소의 data-state 속성에 저장한다.
+type VideoLoadState = "loading" | "ready" | "fallback";
+
+function getLoadState(video: HTMLVideoElement) {
+  return video.dataset.state as VideoLoadState | undefined;
+}
+
+function setLoadState(video: HTMLVideoElement, state: VideoLoadState) {
+  video.dataset.state = state;
+}
+
 /** 재생을 멈추고, 재생 중에 받아 둔 blob(pendingSrc)이 있으면 이때 교체한다 */
 function pauseAndApplyPending(video: HTMLVideoElement) {
   video.pause();
@@ -51,7 +68,7 @@ function pauseAndApplyPending(video: HTMLVideoElement) {
   if (pending) {
     delete video.dataset.pendingSrc;
     video.src = pending;
-    video.dataset.state = "ready";
+    setLoadState(video, "ready");
   }
 }
 
@@ -129,21 +146,20 @@ export default function LandingVideo({
           continue;
         }
 
-        // 상태: (없음) → loading → ready(blob) | fallback(스트리밍)
-        //                 fallback → (화면 밖에서 재시도 성공) → ready
+        const loadState = getLoadState(video);
         const attempts = Number(video.dataset.attempts ?? 0);
-        const isFirstLoad = !video.dataset.state;
+        const isFirstLoad = !loadState;
         const isRetry =
           allowRetry &&
           !inView &&
-          video.dataset.state === "fallback" &&
+          loadState === "fallback" &&
           !video.dataset.retrying &&
           attempts < MAX_FULL_LOAD_ATTEMPTS;
 
         if (shouldLoad && (isFirstLoad || isRetry)) {
           video.dataset.attempts = String(attempts + 1);
           if (isFirstLoad) {
-            video.dataset.state = "loading";
+            setLoadState(video, "loading");
           } else {
             // 재시도 중에도 스트리밍 재생은 그대로 쓸 수 있도록 상태는 fallback 유지
             video.dataset.retrying = "true";
@@ -153,7 +169,7 @@ export default function LandingVideo({
             .then((blobUrl) => {
               if (video.paused) {
                 video.src = blobUrl;
-                video.dataset.state = "ready";
+                setLoadState(video, "ready");
               } else {
                 // 스트리밍으로 재생 중이면 처음으로 튀지 않도록 보관해 두고,
                 // sync가 화면 밖·테마 전환으로 영상을 멈출 때 교체한다 (pauseAndApplyPending)
@@ -166,7 +182,7 @@ export default function LandingVideo({
               if (isFirstLoad) {
                 video.preload = "auto";
                 video.load();
-                video.dataset.state = "fallback";
+                setLoadState(video, "fallback");
               }
             })
             .finally(() => {
@@ -176,7 +192,7 @@ export default function LandingVideo({
             });
         }
 
-        if (!inView || video.dataset.state === "loading") {
+        if (!inView || getLoadState(video) === "loading") {
           pauseAndApplyPending(video);
           continue;
         }
