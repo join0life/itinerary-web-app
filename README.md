@@ -146,6 +146,7 @@ pnpm-workspace.yaml   # pnpm workspace 설정
 
 ### 마이페이지
 
-> 반응형 레이아웃 적용 전에 찍은 라이트 테마 화면입니다.
-
-<img src="docs/screenshots/mypage-light.webp" alt="프로필과 내가 참여한 프로젝트 목록이 보이는 마이페이지" width="100%" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/mypage-dark.webp" />
+  <img src="docs/screenshots/mypage-light.webp" alt="프로필과 내 프로젝트 목록이 보이는 마이페이지" width="100%" />
+</picture>
